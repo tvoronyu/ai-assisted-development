@@ -1,0 +1,54 @@
+=== SECURITY SCAN HIGHLIGHTS (з security-report.md) ===
+
+# Security Report — expense-tracker
+
+## Summary
+- Files reviewed: 3 (`src/commands.py`, `src/expense_tracker.py`, `src/storage.py`)
+- Findings by severity:
+  - CRITICAL: 0
+  - HIGH: 1
+  - MEDIUM: 2
+  - LOW: 2
+  - INFO: 0
+- Overall verdict: **NEEDS_FIX**
+
+> The path-traversal fix in `export_to_file` is **incomplete**: the `str.startswith` containment check has a well-known prefix-collision bypass that I reproduced locally. The fix must be replaced with `Path.is_relative_to()` (or equivalent) before this code is considered safe.
+
+---
+
+## Findings
+
+### Finding #1 — Path traversal bypass via prefix collision in `export_to_file`
+- **Severity**: HIGH
+- **Category**: Path Traversal (CWE-22)
+- **File:Line**: `src/commands.py:111-114`
+- **Code**:
+  ```python
+  allowed_root = Path.cwd().resolve()
+  output = Path(filepath).resolve()
+  if not str(output).startswith(str(allowed_root)):
+      raise ValueError(f"Export path '{filepath}' is outside the allowed directory '{allowed_root}'")
+  output.parent.mkdir(parents=True, exist_ok=True)
+  ```
+- **Vulnerability**: Containment is validated with `str.startswith`, which performs **textual** prefix matching, not **path-component** matching. Any sibling directory whose name shares a prefix with `allowed_root` will pass the check.
+- **Exploit scenario**: Suppose the process runs from `/opt/app`. Attacker supplies `filepath = "../app-evil/payload.csv"`. After `resolve()` the path becomes `/opt/app-evil/payload.csv`, which `startswith("/opt/app")` returns `True` for — so the check passes. Furthermore, because `output.parent.mkdir(parents=True, exist_ok=True)` is then called, the attacker can **create arbitrary directories** outside the intended root (e.g. `/opt/app-evil/...`). I reproduced the bypass locally:
+  ```
+  allowed_root = /private/tmp/sec_test/foo
+  output       = /private/tmp/sec_test/foobar/evil.csv
+  str.startswith → True  (vulnerable)
+  is_relative_to → False (correct)
+  ```
+- **Remediation**: Replace the textual prefix check with a proper path-containment primitive. Use `Path.is_relative_to(allowed_root)` (Python ≥ 3.9) or `try: output.relative_to(allowed_root)` + `except ValueError:`. Both compare path components, not strings, and reject the prefix-collision case. Equivalent low-level alternative: ensure `str(allowed_root) + os.sep` is the prefix (append the path separator) before doing `startswith`. Additionally, consider validating the path **before** calling `mkdir`, which is already done — keep that ordering.
+- **References**: CWE-22 (Path Traversal), OWASP A01:2021 (Broken Access Control). See also Python docs: [`Path.is_relative_to`](https://docs.python.org/3/library/pathlib.html#pathlib.PurePath.is_relative_to).
+
+---
+
+### Finding #2 — Symlink-aware traversal still possible inside `allowed_root`
+- **Severity**: MEDIUM
+- **Category**: Path Traversal / TOCTOU (CWE-59 — Link Following)
+- **File:Line**: `src/commands.py:111-116`
+- **Code**:
+  ```python
+  allowed_root = Path.cwd().resolve()
+
+... (повний звіт — у context/bugs/expense-tracker/security-report.md)

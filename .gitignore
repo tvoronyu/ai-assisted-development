@@ -37,6 +37,11 @@ htmlcov/
 .coverage
 *.cover
 
+# Python tooling caches
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
 # Build artifacts
 *.class
 *.jar
