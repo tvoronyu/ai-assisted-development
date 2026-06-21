@@ -1,0 +1,35 @@
+$ python3 -m pytest tests/ -v --tb=short
+============================= test session starts ==============================
+platform darwin -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /Library/Frameworks/Python.framework/Versions/3.13/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/taras/MyProjects/AI-Assisted/homeworks/homework-4
+configfile: pyproject.toml
+plugins: cov-7.1.0, asyncio-1.3.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 23 items
+
+tests/test_commands.py::test_add_expense_returns_dict_with_required_keys PASSED [  4%]
+tests/test_delete_expense.py::test_delete_expense_returns_true_when_id_exists PASSED [  8%]
+tests/test_delete_expense.py::test_delete_expense_removes_item_from_db PASSED [ 13%]
+tests/test_delete_expense.py::test_delete_expense_returns_false_on_empty_db PASSED [ 17%]
+tests/test_delete_expense.py::test_delete_expense_returns_false_for_nonexistent_id PASSED [ 21%]
+tests/test_delete_expense.py::test_delete_expense_leaves_other_expenses_intact PASSED [ 26%]
+tests/test_delete_expense.py::test_delete_expense_by_id_not_by_index_regression PASSED [ 30%]
+tests/test_delete_expense.py::test_delete_expense_nonexistent_id_after_previous_deletes PASSED [ 34%]
+tests/test_export_to_file.py::test_export_creates_csv_file PASSED        [ 39%]
+tests/test_export_to_file.py::test_export_returns_correct_path PASSED    [ 43%]
+tests/test_export_to_file.py::test_export_csv_contains_header_and_data PASSED [ 47%]
+tests/test_export_to_file.py::test_export_subdirectory_created_automatically PASSED [ 52%]
+tests/test_export_to_file.py::test_export_empty_db_creates_header_only_csv PASSED [ 56%]
+tests/test_export_to_file.py::test_export_rejects_dotdot_traversal PASSED [ 60%]
+tests/test_export_to_file.py::test_export_rejects_absolute_path_outside_cwd PASSED [ 65%]
+tests/test_export_to_file.py::test_export_traversal_regression PASSED    [ 69%]
+tests/test_export_to_file.py::test_export_rejects_sibling_directory_prefix_collision_regression PASSED [ 73%]
+tests/test_summary.py::test_summary_single_expense_correct_totals PASSED [ 78%]
+tests/test_summary.py::test_summary_multiple_expenses_groups_by_category PASSED [ 82%]
+tests/test_summary.py::test_summary_empty_db_returns_zero_safe_result PASSED [ 86%]
+tests/test_summary.py::test_summary_after_all_expenses_deleted PASSED    [ 91%]
+tests/test_summary.py::test_summary_returns_required_keys PASSED         [ 95%]
+tests/test_summary.py::test_summary_empty_db_does_not_raise_zero_division_regression PASSED [100%]
+
+============================== 23 passed in 0.04s ==============================

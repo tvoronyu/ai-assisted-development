@@ -1,0 +1,49 @@
+$ ./run-pipeline.sh
+🤖 4-Agent Pipeline — bug: expense-tracker
+================================================
+
+[1/6] 🔍 Bug Researcher (claude-sonnet-4-6)
+  agent: agents/bug-researcher.agent.md
+  → context/bugs/expense-tracker/research/codebase-research.md
+  Issues localized: 3/3 ✓
+
+[2/6] ✅ Research Verifier (claude-opus-4-7)
+  agent: agents/research-verifier.agent.md
+  skill: skills/research-quality-measurement.md
+  → context/bugs/expense-tracker/research/verified-research.md
+  Verification: PASS — Research Quality: Excellent (8/8)
+    A. Reference accuracy: 2/2 (0 discrepancies)
+    B. Snippet fidelity:    2/2
+    C. Coverage:            2/2 (3/3 issues)
+    D. Actionability:       2/2
+
+[3/6] 📋 Bug Planner (claude-sonnet-4-6)
+  agent: agents/bug-planner.agent.md
+  → context/bugs/expense-tracker/implementation-plan.md
+  Fixes planned: 3 (Low risk)
+
+[4/6] 🔧 Bug Fixer (claude-haiku-4-5)
+  agent: agents/bug-fixer.agent.md
+  → context/bugs/expense-tracker/fix-summary.md
+  Applied: 3/3 | Blocked: 0 | Failed: 0
+  pytest: 1 passed
+
+[5/6] 🛡️  Security Verifier (claude-opus-4-7)
+  agent: agents/security-verifier.agent.md
+  → context/bugs/expense-tracker/security-report.md
+  Findings: 0 CRIT | 1 HIGH | 2 MEDIUM | 2 LOW
+  Verdict: NEEDS_FIX (prefix-collision in str.startswith)
+
+  [Round 2: targeted fix for HIGH finding]
+  → str.startswith(...) replaced with Path.is_relative_to(...)
+
+[6/6] 🧪 Unit Test Generator (claude-sonnet-4-6)
+  agent: agents/unit-test-generator.agent.md
+  skill: skills/unit-tests-FIRST.md
+  → context/bugs/expense-tracker/test-report.md
+  Tests generated: 22 | Total: 23 | Passed: 23 | Runtime: 0.03s
+  Regression tests: 4 (1 per fixed issue + 1 for Round 2)
+  Coverage: src/commands.py 100%, src/storage.py 100%
+
+================================================
+✅ Pipeline complete. Artifacts in context/bugs/expense-tracker/

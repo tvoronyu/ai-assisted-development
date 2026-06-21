@@ -1,0 +1,29 @@
+=== AFTER FIXES (post-pipeline behavior) ===
+
+# Fix #1: delete by ID works correctly
+$ python3 src/expense_tracker.py --db /tmp/demo.json add A 1.0
+Added expense #1: A ($1.0, general)
+$ python3 src/expense_tracker.py --db /tmp/demo.json add B 2.0
+Added expense #2: B ($2.0, general)
+$ python3 src/expense_tracker.py --db /tmp/demo.json add C 3.0
+Added expense #3: C ($3.0, general)
+$ python3 src/expense_tracker.py --db /tmp/demo.json delete 2
+Deleted expense #2
+$ python3 src/expense_tracker.py --db /tmp/demo.json list
+#1 | $1.0 | general | A
+#3 | $3.0 | general | C
+
+# Fix #2: summary on empty DB returns zeros (no crash)
+$ python3 src/expense_tracker.py --db /tmp/empty.json summary
+Total: $0.00
+Average: $0.00
+Count: 0
+
+# Fix #3 + Round 2: path traversal blocked
+$ python3 src/expense_tracker.py --db /tmp/demo.json export /tmp/escaped.csv
+Error: Export path '/tmp/escaped.csv' is outside the allowed directory '/Users/taras/MyProjects/AI-Assisted/homeworks/homework-4'
+exit=$?
+
+# Round 2 specific: prefix collision blocked
+$ python3 src/expense_tracker.py --db /tmp/demo.json export ../homework-4-evil/x.csv
+Error: Export path '../homework-4-evil/x.csv' is outside the allowed directory '/Users/taras/MyProjects/AI-Assisted/homeworks/homework-4'

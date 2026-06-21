@@ -1,0 +1,27 @@
+=== BEFORE FIXES (baseline behavior) ===
+
+# Reproduce Bug #1: off-by-one in delete
+$ rm -f /tmp/demo.json
+$ python3 src/expense_tracker.py --db /tmp/demo.json add A 1.0
+$ python3 src/expense_tracker.py --db /tmp/demo.json add B 2.0
+$ python3 src/expense_tracker.py --db /tmp/demo.json add C 3.0
+$ python3 src/expense_tracker.py --db /tmp/demo.json delete 2
+Deleted expense #2
+$ python3 src/expense_tracker.py --db /tmp/demo.json list
+#1 | $1.0 | general | A
+#2 | $2.0 | general | B    ← WRONG: C було видалено замість id=2
+
+# Reproduce Bug #2: ZeroDivisionError on empty
+$ python3 src/expense_tracker.py --db /tmp/empty.json summary
+Traceback (most recent call last):
+  ...
+  File "src/commands.py", line 92, in summary
+    average = total / count
+              ~~~~~~^~~~~~~
+ZeroDivisionError: division by zero
+
+# Reproduce Security: path traversal in export
+$ python3 src/expense_tracker.py --db /tmp/demo.json export /tmp/escaped.csv
+Exported 2 expenses to /tmp/escaped.csv
+$ ls /tmp/escaped.csv  ← VULN: записало поза cwd
+-rw-r--r-- 1 taras staff 66 ... /tmp/escaped.csv
