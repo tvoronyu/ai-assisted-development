@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Coverage gate — blocks `git push` if test coverage is below 80%.
+# Enable with:  git config core.hooksPath .githooks
+set -uo pipefail
+
+HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$HOOK_DIR")"
+cd "$PROJECT_DIR" || exit 1
+
+echo "[pre-push] Coverage gate: requiring >= 80% ..."
+
+if [ -d .venv ]; then
+  # shellcheck disable=SC1091
+  source .venv/bin/activate
+fi
+
+python -m pytest --cov --cov-report=term-missing --cov-fail-under=80
+status=$?
+
+if [ "$status" -ne 0 ]; then
+  echo "[pre-push] BLOCKED: coverage below 80% or tests failed. Push aborted." >&2
+  exit 1
+fi
+
+echo "[pre-push] Coverage gate passed. Proceeding with push."
+exit 0

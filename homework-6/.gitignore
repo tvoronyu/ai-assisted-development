@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Tests / coverage
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Pipeline runtime artifacts (regenerated on each run)
+shared/input/*
+shared/processing/*
+shared/output/*
+shared/results/*
+!shared/*/.gitkeep
+
+# Env / secrets
+.env
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
