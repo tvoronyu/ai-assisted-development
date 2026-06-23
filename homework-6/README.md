@@ -150,6 +150,8 @@ python mcp/server.py                                  # MCP-сервер (stdio)
 ## 📸 Скріншоти
 
 Див. [`docs/screenshots/`](./docs/screenshots/):
+- `spec-produced-1.png`, `spec-produced-2.png` — згенерована `specification.md` (5 секцій + Low-Level Tasks)
+- `readme-author-1.png`, `readme-author-2.png` — цей README з імʼям автора (**Created by: Taras Voroniuk**) та ASCII-діаграмою
 - `pipeline-run-1.png` — повний лог `python integrator.py` (validate → score, відхилення TXN006/TXN007)
 - `pipeline-run-2.png` — підсумок прогону (Total 8 / Validated 6 / Rejected 2 / Flagged 2; USD 114699.99, EUR 500.00)
 - `test-coverage.png` — звіт покриття (142 тести, **91%**, gate ≥ 80%)
